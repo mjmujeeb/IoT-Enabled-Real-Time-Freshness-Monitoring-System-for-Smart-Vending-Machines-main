@@ -1,0 +1,49 @@
+#include <DHT.h>
+
+#define DHTPIN 7
+#define DHTTYPE DHT11
+
+DHT dht(DHTPIN, DHTTYPE);
+
+int alcoholPin = A0;
+int ledPin = 8;
+int buzzerPin = 9;
+
+int alcoholThreshold = 450;
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
+  Serial.begin(9600);
+  dht.begin();
+}
+
+void loop() {
+  int alcoholValue = analogRead(alcoholPin);
+  float temperature = dht.readTemperature();
+
+  // Check DHT
+  if (isnan(temperature)) {
+    Serial.println("DHT ERROR");
+    return;
+  }
+
+  // Display values
+  Serial.print("Alcohol: ");
+  Serial.print(alcoholValue);
+  Serial.print("  Temp: ");
+  Serial.print(temperature);
+  Serial.println(" °C");
+
+  // CONDITION
+  if (alcoholValue > alcoholThreshold || temperature >= 20) {
+    Serial.println("ALERT: Unsafe condition!");
+    digitalWrite(ledPin, HIGH);
+    digitalWrite(buzzerPin, HIGH);
+  } else {
+    digitalWrite(ledPin, LOW);
+    digitalWrite(buzzerPin, LOW);
+  }
+
+  delay(1000);
+}
